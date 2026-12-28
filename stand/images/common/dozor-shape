@@ -1,0 +1,23 @@
+#!/bin/sh
+# Очередь порта: базовое состояние или базовое состояние + ухудшение (потери, задержка).
+# Вызов: dozor-shape <ethN> | dozor-shape <ethN> <потери %> <задержка мс>
+# Коммутатор (есть /etc/dozor-switch): корень tbf 100 Мбит/с, netem — его потомок.
+# Оконечный узел: корня нет, netem — корень.
+
+if [ "$#" -ne 1 ] && [ "$#" -ne 3 ]; then
+    echo "Использование: dozor-shape <ethN> [<потери %> <задержка мс>]" >&2
+    exit 1
+fi
+
+dev="$1"
+
+tc qdisc del dev "$dev" root 2>/dev/null || true
+
+if [ -e /etc/dozor-switch ]; then
+    tc qdisc add dev "$dev" root handle 1: tbf rate 100mbit burst 32kb latency 50ms || exit 1
+    if [ "$#" -eq 3 ]; then
+        tc qdisc add dev "$dev" parent 1:1 handle 10: netem loss "$2%" delay "$3ms" || exit 1
+    fi
+elif [ "$#" -eq 3 ]; then
+    tc qdisc add dev "$dev" root handle 10: netem loss "$2%" delay "$3ms" || exit 1
+fi

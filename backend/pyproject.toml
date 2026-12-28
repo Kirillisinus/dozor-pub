@@ -1,0 +1,41 @@
+[project]
+name = "dozor"
+version = "0.1.0"
+description = "Система мониторинга dozor"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "sqlalchemy[asyncio]>=2",
+    "asyncpg",
+    "alembic",
+    "argon2-cffi",
+    "pillow>=13.0.0",
+    "cairosvg>=2.9.1",
+    "icmplib>=3.0.4",
+    "pysnmp>=7.1.38",
+    "python-dotenv>=1.2.4",
+    "cryptography>=50.0.1",
+    "httpx>=0.28.1",
+]
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "pytest",
+]
+
+[tool.uv]
+# Пакет dozor берётся из рабочей папки, не устанавливается
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

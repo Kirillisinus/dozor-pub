@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Событийная отправка трапов linkDown/linkUp (research R-01, R-19).
+# Запоминает состояния портов до запуска монитора и шлёт трап только при смене состояния.
+set -uo pipefail
+
+TRAP_HOST="10.10.0.254:162"
+OID_DOWN="1.3.6.1.6.3.1.1.5.3"
+OID_UP="1.3.6.1.6.3.1.1.5.4"
+IF_COL="1.3.6.1.2.1.2.2.1"
+
+log() { echo "[$(hostname)] linkwatch: $*"; }
+
+declare -A state
+
+# Рабочее состояние порта по строке `ip -o link`: up — есть флаги UP и LOWER_UP
+oper_of() {
+    local flags="${1#*<}"
+    flags="${flags%%>*}"
+    case ",$flags," in
+        *,UP,*LOWER_UP,*|*,LOWER_UP,*,UP,*) echo up ;;
+        *) echo down ;;
+    esac
+}
+
+adm_of() {
+    local flags="${1#*<}"
+    flags="${flags%%>*}"
+    case ",$flags," in
+        *,UP,*) echo 1 ;;
+        *) echo 2 ;;
+    esac
+}
+
+# Только порты данных: eth1, eth2, … (eth0, br0, lo — нет)
+port_of() {
+    local name
+    name=$(echo "$1" | sed -n 's/^[0-9]*: \(eth[1-9][0-9]*\)[@:].*/\1/p')
+    echo "$name"
+}
+
+send_trap() {
+    local port="$1" oper="$2" adm="$3" idx oid o a
+    idx=$(cat "/sys/class/net/$port/ifindex" 2>/dev/null) || return 0
+    [ "$oper" = up ] && oid="$OID_UP" || oid="$OID_DOWN"
+    a="$adm"
+    [ "$oper" = up ] && o=1 || o=2
+    local vars=("$IF_COL.1.$idx" i "$idx" "$IF_COL.7.$idx" i "$a" "$IF_COL.8.$idx" i "$o")
+
+    if [ "${DOZOR_SNMP_VERSION:-2c}" = "3" ]; then
+        local eid boots_time zopt=()
+        eid=$(printf '%s' "$(hostname)" | od -An -tx1 | tr -d ' \n')
+        boots_time=$(snmpget -v3 -u "$DOZOR_SNMP_V3_USER" -l authPriv -a SHA-256 -A "$DOZOR_SNMP_V3_AUTH" \
+            -x AES -X "$DOZOR_SNMP_V3_PRIV" -t 1 -r 0 -Ovq "$DOZOR_IP" \
+            1.3.6.1.6.3.10.2.1.2.0 1.3.6.1.6.3.10.2.1.3.0 2>/dev/null | tr '\n' ' ')
+        # ответ: «<boots> <time> » (snmpEngineTime — просто число)
+        set -- $boots_time
+        if [ $# -ge 2 ]; then
+            zopt=(-Z "$1,$2")
+        fi
+        snmptrap -v3 -e "0x80001F8804$eid" -u "$DOZOR_SNMP_V3_USER" -l authPriv -a SHA-256 \
+            -A "$DOZOR_SNMP_V3_AUTH" -x AES -X "$DOZOR_SNMP_V3_PRIV" "${zopt[@]}" \
+            "$TRAP_HOST" '' "$oid" "${vars[@]}" >/dev/null 2>&1 &
+    else
+        snmptrap -v2c -c public "$TRAP_HOST" '' "$oid" "${vars[@]}" >/dev/null 2>&1 &
+    fi
+}
+
+# Начальные состояния — до запуска монитора
+while IFS= read -r line; do
+    p=$(port_of "$line")
+    [ -n "$p" ] && state[$p]=$(oper_of "$line")
+done < <(ip -o link show)
+log "запущен, портов под наблюдением: ${#state[@]}"
+
+ip -o monitor link | while IFS= read -r line; do
+    p=$(port_of "$line")
+    [ -n "$p" ] || continue
+    new=$(oper_of "$line")
+    # state — в подоболочке конвейера: сверяем с файлом
+    prev_file="/run/dozor-linkwatch-$p"
+    prev=$(cat "$prev_file" 2>/dev/null || echo "")
+    if [ -z "$prev" ]; then
+        prev="${state[$p]:-}"
+    fi
+    [ "$new" = "$prev" ] && continue
+    echo "$new" > "$prev_file"
+    # до «вооружения» (up.sh) события разворачивания лаборатории только запоминаются
+    [ -e /run/dozor-armed ] || continue
+    send_trap "$p" "$new" "$(adm_of "$line")"
+    log "$p: $new"
+done

@@ -1,0 +1,59 @@
+name: dozor
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DOZOR_DB_NAME}
+      POSTGRES_USER: ${DOZOR_DB_USER}
+      POSTGRES_PASSWORD: ${DOZOR_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  dozor:
+    build:
+      context: ./backend
+      dockerfile: ../deploy/dozor.Dockerfile
+    image: dozor-app
+    network_mode: host
+    env_file: .env
+    cap_add:
+      - NET_RAW
+      - NET_BIND_SERVICE
+    volumes:
+      - ./data/plans:/data/plans
+      - snmp_config:/data/snmp
+      # Панель управления стендом (функция 005): ctl.sh и топология только для чтения;
+      # сокет даёт доступ к Docker хоста WSL, используется только при DOZOR_STAND_CONTROL=1
+      - ./stand:/opt/dozor/stand:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: ./web
+      dockerfile: ../deploy/nginx.Dockerfile
+      additional_contexts:
+        nginx_config: ./deploy
+    image: dozor-nginx
+    network_mode: host
+    volumes:
+      - ./data/plans:/srv/plans:ro
+    depends_on:
+      - dozor
+    restart: unless-stopped
+
+volumes:
+  pgdata: {}
+  snmp_config: {}

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="DejaVu Sans, sans-serif">
+  <!-- Демо-план: этаж 1. Схематичный, не масштабный. -->
+  <rect width="1600" height="1000" fill="#ffffff"/>
+  <rect x="200" y="440" width="1360" height="120" fill="#eef1f4"/>
+  <text x="880.0" y="509.0" font-size="26" fill="#8a94a0" text-anchor="middle" letter-spacing="6">Коридор</text>
+  <g stroke="#9aa3ad" stroke-width="2">
+    <line x1="50" y1="300" x2="190" y2="300"/>
+    <line x1="50" y1="330" x2="190" y2="330"/>
+    <line x1="50" y1="360" x2="190" y2="360"/>
+    <line x1="50" y1="390" x2="190" y2="390"/>
+    <line x1="50" y1="420" x2="190" y2="420"/>
+    <line x1="50" y1="450" x2="190" y2="450"/>
+    <line x1="50" y1="480" x2="190" y2="480"/>
+    <line x1="50" y1="510" x2="190" y2="510"/>
+    <line x1="50" y1="540" x2="190" y2="540"/>
+    <line x1="50" y1="570" x2="190" y2="570"/>
+    <line x1="50" y1="600" x2="190" y2="600"/>
+    <line x1="50" y1="630" x2="190" y2="630"/>
+    <line x1="50" y1="660" x2="190" y2="660"/>
+    <line x1="50" y1="690" x2="190" y2="690"/>
+  </g>
+  <rect x="40" y="300" width="150" height="420" fill="none" stroke="#9aa3ad" stroke-width="2"/>
+  <text x="115" y="270" font-size="26" fill="#6b7580" text-anchor="middle">Лестница</text>
+  <g fill="none" stroke="#4a525c" stroke-width="6">
+    <rect x="40" y="40" width="1520" height="920"/>
+    <line x1="200" y1="40" x2="200" y2="440"/>
+    <line x1="200" y1="560" x2="200" y2="960"/>
+  </g>
+  <g fill="none" stroke="#4a525c" stroke-width="4">
+    <line x1="200" y1="440" x2="1560" y2="440"/>
+    <line x1="200" y1="560" x2="1560" y2="560"/>
+    <line x1="426.7" y1="40" x2="426.7" y2="440"/>
+    <line x1="653.3" y1="40" x2="653.3" y2="440"/>
+    <line x1="880.0" y1="40" x2="880.0" y2="440"/>
+    <line x1="1106.7" y1="40" x2="1106.7" y2="440"/>
+    <line x1="1333.3" y1="40" x2="1333.3" y2="440"/>
+    <line x1="426.7" y1="560" x2="426.7" y2="960"/>
+    <line x1="653.3" y1="560" x2="653.3" y2="960"/>
+    <line x1="880.0" y1="560" x2="880.0" y2="960"/>
+    <line x1="1106.7" y1="560" x2="1106.7" y2="960"/>
+    <line x1="1333.3" y1="560" x2="1333.3" y2="960"/>
+  </g>
+  <g fill="#2f3640" font-size="46" font-weight="bold" text-anchor="middle">
+    <text x="313.3" y="100">101</text>
+    <text x="540.0" y="100">103</text>
+    <text x="766.7" y="100">105</text>
+    <text x="766.7" y="134" font-size="22" font-weight="normal" fill="#a33">Серверная 105</text>
+    <text x="993.3" y="100">107</text>
+    <text x="1220.0" y="100">109</text>
+    <text x="1446.7" y="100">111</text>
+    <text x="313.3" y="620">102</text>
+    <text x="540.0" y="620">104</text>
+    <text x="766.7" y="620">106</text>
+    <text x="993.3" y="620">108</text>
+    <text x="1220.0" y="620">110</text>
+    <text x="1220.0" y="654" font-size="22" font-weight="normal" fill="#a33">Кросс 110</text>
+    <text x="1446.7" y="620">112</text>
+  </g>
+  <!-- Помещения: невидимые прямоугольники data-room; dozor читает их при загрузке плана. -->
+  <g id="rooms" fill="none" stroke="none">
+    <rect data-room="каб. 101" x="200" y="40" width="226.7" height="400"/>
+    <rect data-room="каб. 103" x="426.7" y="40" width="226.6" height="400"/>
+    <rect data-room="серверная 105" x="653.3" y="40" width="226.7" height="400"/>
+    <rect data-room="каб. 107" x="880" y="40" width="226.7" height="400"/>
+    <rect data-room="каб. 109" x="1106.7" y="40" width="226.6" height="400"/>
+    <rect data-room="каб. 111" x="1333.3" y="40" width="226.7" height="400"/>
+    <rect data-room="каб. 102" x="200" y="560" width="226.7" height="400"/>
+    <rect data-room="каб. 104" x="426.7" y="560" width="226.6" height="400"/>
+    <rect data-room="каб. 106" x="653.3" y="560" width="226.7" height="400"/>
+    <rect data-room="каб. 108" x="880" y="560" width="226.7" height="400"/>
+    <rect data-room="кросс 110" x="1106.7" y="560" width="226.6" height="400"/>
+    <rect data-room="каб. 112" x="1333.3" y="560" width="226.7" height="400"/>
+    <rect data-room="коридор" x="200" y="440" width="1360" height="120"/>
+    <rect data-room="лестница" x="40" y="40" width="160" height="920"/>
+  </g>
+</svg>

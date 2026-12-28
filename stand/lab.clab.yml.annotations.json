@@ -1,0 +1,266 @@
+{
+  "freeTextAnnotations": [],
+  "freeShapeAnnotations": [],
+  "trafficRateAnnotations": [],
+  "scriptButtonAnnotations": [],
+  "groupStyleAnnotations": [],
+  "networkNodeAnnotations": [
+    {
+      "id": "host:mon0",
+      "type": "host",
+      "label": "host:mon0",
+      "position": {
+        "x": 1225,
+        "y": 0
+      }
+    }
+  ],
+  "nodeAnnotations": [
+    {
+      "id": "core1",
+      "icon": "switch",
+      "level": "1",
+      "position": {
+        "x": 420,
+        "y": -20
+      }
+    },
+    {
+      "id": "dist1",
+      "icon": "switch",
+      "level": "2",
+      "position": {
+        "x": 550,
+        "y": 200
+      }
+    },
+    {
+      "id": "dist2",
+      "icon": "switch",
+      "level": "2",
+      "position": {
+        "x": 1500,
+        "y": 200
+      }
+    },
+    {
+      "id": "acc1",
+      "icon": "switch",
+      "level": "3",
+      "position": {
+        "x": 350,
+        "y": 400
+      }
+    },
+    {
+      "id": "acc2",
+      "icon": "switch",
+      "level": "3",
+      "position": {
+        "x": 750,
+        "y": 400
+      }
+    },
+    {
+      "id": "acc3",
+      "icon": "switch",
+      "level": "3",
+      "position": {
+        "x": 1150,
+        "y": 400
+      }
+    },
+    {
+      "id": "acc4",
+      "icon": "switch",
+      "level": "3",
+      "position": {
+        "x": 1550,
+        "y": 400
+      }
+    },
+    {
+      "id": "acc5",
+      "icon": "switch",
+      "level": "3",
+      "position": {
+        "x": 1800,
+        "y": 400
+      }
+    },
+    {
+      "id": "srv-1",
+      "icon": "server",
+      "level": "4",
+      "position": {
+        "x": 0,
+        "y": 600
+      }
+    },
+    {
+      "id": "srv-2",
+      "icon": "server",
+      "level": "4",
+      "position": {
+        "x": 100,
+        "y": 600
+      }
+    },
+    {
+      "id": "pc-d1-1",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 200,
+        "y": 600
+      }
+    },
+    {
+      "id": "pc-d1-2",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 300,
+        "y": 600
+      }
+    },
+    {
+      "id": "pc-d1-3",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 400,
+        "y": 600
+      }
+    },
+    {
+      "id": "prn-d1-1",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 500,
+        "y": 600
+      }
+    },
+    {
+      "id": "pc-d2-1",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 600,
+        "y": 600
+      }
+    },
+    {
+      "id": "pc-d2-2",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 700,
+        "y": 600
+      }
+    },
+    {
+      "id": "pc-d2-3",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 800,
+        "y": 600
+      }
+    },
+    {
+      "id": "ap-d2-1",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 900,
+        "y": 600
+      }
+    },
+    {
+      "id": "pc-d3-1",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 1000,
+        "y": 600
+      }
+    },
+    {
+      "id": "pc-d3-2",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 1100,
+        "y": 600
+      }
+    },
+    {
+      "id": "prn-d3-1",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 1200,
+        "y": 600
+      }
+    },
+    {
+      "id": "ap-d3-1",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 1300,
+        "y": 600
+      }
+    },
+    {
+      "id": "pc-d4-1",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 1400,
+        "y": 600
+      }
+    },
+    {
+      "id": "pc-d4-2",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 1500,
+        "y": 600
+      }
+    },
+    {
+      "id": "pc-d4-3",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 1600,
+        "y": 600
+      }
+    },
+    {
+      "id": "prn-d4-1",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 1700,
+        "y": 600
+      }
+    },
+    {
+      "id": "pc-d5-1",
+      "icon": "pc",
+      "level": "4",
+      "position": {
+        "x": 1800,
+        "y": 600
+      }
+    }
+  ],
+  "edgeAnnotations": [],
+  "aliasEndpointAnnotations": [],
+  "viewerSettings": {}
+}

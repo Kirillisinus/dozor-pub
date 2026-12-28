@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Надзорные циклы snmpd и lldpd (research R-22): пока есть /run/dozor-reboot, службы не запускаются.
+set -uo pipefail
+
+log() { echo "[$(hostname)] $*"; }
+
+# $@ — команда службы; цикл перезапускает её, пока не идёт «перезагрузка»
+supervise() {
+    while :; do
+        if [ -e /run/dozor-reboot ]; then
+            sleep 0.2   # часто: после «перезагрузки» snmpd (coldStart) стартует без лишней задержки (SC-010)
+            continue
+        fi
+        "$@"
+        sleep 1
+    done
+}
+
+lldpd_run() {
+    for _ in $(seq 1 100); do
+        [ -S /var/agentx/master ] && break
+        sleep 0.1
+    done
+    lldpd -d -x -X /var/agentx/master -I 'eth*,!eth0' -m "$DOZOR_IP" -M 4
+}
+
+log "запуск snmpd и lldpd"
+# Без -C и -c: иначе не читается постоянное хранилище и engineBoots после «перезагрузки» не растёт (USM v3);
+# /etc/snmp/snmpd.conf snmpd читает сам (второй раз через -c — двойной bind agentaddress)
+supervise snmpd -f -LO0-4 &
+supervise lldpd_run &
+wait

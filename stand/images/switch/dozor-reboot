@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Имитация перезагрузки коммутатора (R-22): dozor-reboot <сек>
+# Порты выключаются, snmpd и lldpd останавливаются, ухудшения, имитация ошибок и зависание
+# снимаются; через <сек> порты возвращаются в прежнее состояние, службы стартуют заново
+# (snmpd шлёт coldStart). Контейнер не перезапускается.
+set -uo pipefail
+
+TRAP_HOST="10.10.0.254:162"   # получатель трапов, как в linkwatch и snmpd.conf
+
+log() { echo "[$(hostname)] $*"; }
+
+sec="${1:-}"
+case "$sec" in
+    '' | *[!0-9]*)
+        echo "Использование: dozor-reboot <сек>" >&2
+        exit 1
+        ;;
+esac
+
+data_ifaces() {
+    ip -o link show | sed -n 's/^[0-9]*: \(eth[1-9][0-9]*\)[@:].*/\1/p' | sort -V
+}
+
+[ -e /run/dozor-reboot ] && { log "перезагрузка уже идёт"; exit 1; }
+
+echo $(($(date +%s) + sec)) >/run/dozor-reboot
+log "перезагрузка на $sec с"
+
+# Запомнить административное состояние портов и выключить их
+was_up=""
+for i in $(data_ifaces); do
+    flags=$(ip -o link show "$i" | grep -o '<[^>]*>' | head -n1)
+    case "$flags" in
+        *UP*) was_up="$was_up $i" ;;
+    esac
+    ip link set "$i" down
+done
+
+# Остановить службы (циклы dozor-services ждут, пока есть /run/dozor-reboot)
+pkill -x snmpd
+pkill -x lldpd
+
+# Снять ухудшения, имитацию ошибок и зависание
+for i in $(data_ifaces); do
+    dozor-shape "$i"
+    dozor-errors set "$i" 0
+done
+ip link set br0 up
+rm -f /run/dozor-hang
+
+sleep "$sec"
+
+# Вернуть порты
+for i in $was_up; do
+    ip link set "$i" up
+done
+
+# Дождаться, пока получатель трапов отвечает на ping (≈ 4 с, не дольше 10 с всего): порты узла и соседа
+# проходят «прослушивание»/«обучение» STP, и coldStart, отправленный раньше, теряется. Пересылки только
+# своего порта мало — порт соседа проходит те же 4 с, coldStart терялся в гонке с ним (dist1, R-22).
+# Ответ получателя означает, что готов весь путь. Предел 10 с — как у ожидания restore-all (FR-024).
+# Пинги — внахлёст каждые 0,2 с: неудачный ping ждёт ответа 1 с, и последовательные попытки опаздывали
+# до 1,3 с после готовности пути (SC-010 — coldStart ≤ 6 с после включения портов).
+ok=/run/dozor-path-ok
+rm -f "$ok"
+deadline=$(($(date +%s) + 10))
+while [ ! -e "$ok" ] && [ "$(date +%s)" -lt "$deadline" ]; do
+    (ping -c 1 -W 1 "${TRAP_HOST%:*}" >/dev/null 2>&1 && touch "$ok") &
+    sleep 0.2
+done
+rm -f "$ok"
+
+rm -f /run/dozor-reboot
+log "перезагрузка завершена"

@@ -1,0 +1,20 @@
+﻿# Исключения при сборке Docker-образов
+.git
+**/*.Dockerfile
+.dockerignore
+**/.venv
+**/node_modules
+**/__pycache__
+web/dist
+**/coverage
+stand/clab-*
+docs
+.env
+.env.*
+**/*.log*
+data
+specs
+.specify
+.claude
+**/.ruff_cache
+**/.pytest_cache

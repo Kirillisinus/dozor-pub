@@ -1,0 +1,40 @@
+﻿# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# Node
+node_modules/
+web/dist/
+# Окружение и секреты
+.env
+.env.*
+!.env.example
+deploy/certs/*.pem
+# Стенд
+stand/clab-*/
+stand/.lab.clab.yml.bak
+stand/pult.log
+.clab-*
+.uv-cache
+# Прочее
+*.log
+.DS_Store
+Thumbs.db
+# Изображения планов
+data/
+
+demo/test-files/
+# Временные файлы Claude
+.tmp/
+# Выгрузки карты (scripts/export-map.sh)
+exports/
+
+AGENTS.md
+CLAUDE.md
+headroom-0.40.0-settings.txt
+specs
+
+.agents
+.claude

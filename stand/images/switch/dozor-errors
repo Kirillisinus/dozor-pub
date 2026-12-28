@@ -1,0 +1,89 @@
+#!/bin/sh
+# Обработчик `pass` столбца ifInErrors (research R-20) и управление имитацией ошибок.
+#   dozor-errors -g <OID>        GET
+#   dozor-errors -n <OID>        GETNEXT
+#   dozor-errors persist         протокол pass_persist (для snmpd)
+#   dozor-errors set <ethN> <в сек>
+BASE=".1.3.6.1.2.1.2.2.1.14"
+DIR=/run/dozor-errors
+
+# значение счётчика интерфейса с индексом $1 (имя — в $2)
+value_of() {
+    name="$2"
+    rx=$(cat "/sys/class/net/$name/statistics/rx_errors" 2>/dev/null || echo 0)
+    acc=0
+    if [ -f "$DIR/$name" ]; then
+        read -r rate start accum < "$DIR/$name"
+        now=$(date +%s)
+        acc=$((accum + rate * (now - start)))
+    fi
+    echo $(( (rx + acc) % 4294967296 ))
+}
+
+name_by_index() {
+    for f in /sys/class/net/*/ifindex; do
+        [ "$(cat "$f")" = "$1" ] && { basename "$(dirname "$f")"; return; }
+    done
+}
+
+do_get() { # OID → три строки или ничего
+    idx="${1#"$BASE".}"
+    [ "$idx" = "$1" ] && return 0
+    name=$(name_by_index "$idx")
+    [ -n "$name" ] || return 0
+    echo "$1"
+    echo counter
+    value_of "$idx" "$name"
+}
+
+do_next() {
+    case "$1" in
+        "$BASE".*) cur="${1#"$BASE".}" ;;
+        *) cur=0 ;;
+    esac
+    # ifIndex по возрастанию — первый больше текущего (для OID столбца и ниже — самый малый)
+    [ "$1" = "$BASE" ] && cur=0
+    next=$(for f in /sys/class/net/*/ifindex; do cat "$f"; done | sort -n | awk -v c="$cur" '$1 > c { print; exit }')
+    [ -n "$next" ] || return 0
+    name=$(name_by_index "$next")
+    echo "$BASE.$next"
+    echo counter
+    value_of "$next" "$name"
+}
+
+case "$1" in
+    -g) do_get "$2" ;;
+    -n) do_next "$2" ;;
+    persist)
+        # pass_persist: net-snmp не кэширует ответы, счётчик растёт между опросами
+        while read -r cmd; do
+            case "$cmd" in
+                PING) echo PONG ;;
+                get | getnext)
+                    read -r oid
+                    if [ "$cmd" = get ]; then out=$(do_get "$oid"); else out=$(do_next "$oid"); fi
+                    if [ -n "$out" ]; then echo "$out"; else echo NONE; fi
+                    ;;
+                set) read -r _; read -r _; echo not-writable ;;
+                *) exit 0 ;;
+            esac
+        done
+        ;;
+    set)
+        port="$2"
+        rate="$3"
+        [ -n "$port" ] && [ -n "$rate" ] || { echo "Использование: dozor-errors set <ethN> <в сек>" >&2; exit 1; }
+        mkdir -p "$DIR"
+        now=$(date +%s)
+        accum=0
+        if [ -f "$DIR/$port" ]; then
+            read -r old_rate start accum < "$DIR/$port"
+            accum=$((accum + old_rate * (now - start)))
+        fi
+        echo "$rate $now $accum" > "$DIR/$port"
+        ;;
+    *)
+        echo "Использование: dozor-errors -g|-n <OID> | persist | set <ethN> <в сек>" >&2
+        exit 1
+        ;;
+esac

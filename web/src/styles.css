@@ -1,0 +1,282 @@
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.app {
+  --ui-surface: #fff;
+  --ui-canvas: #f7f7f7;
+  --ui-bar: #f8fafc;
+  --ui-rail: #f3f5f8;
+  --ui-hover: #edf1f6;
+  --ui-line: #d7dfe8;
+  --ui-line-strong: #acbacc;
+  --ui-ink: #1b2535;
+  --ui-secondary: #495769;
+  --ui-accent: #244b7a;
+  --ui-accent-strong: #234674;
+  --ui-accent-soft: #e7eff9;
+  --ui-accent-border: #8ca8c8;
+  --ui-focus: #1857a1;
+  --ui-ok: #1d7b49;
+  --ui-warn: #a26800;
+  --ui-fault: #a92332;
+  --ui-unknown: #667382;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+  --ui-radius: 6px;
+  --ui-font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --ui-type-small: 0.875rem;
+  --ui-type-label: 0.9375rem;
+  --ui-type-title: 1.25rem;
+  --ui-type-brand: 1.375rem;
+  --ui-control-height: 40px;
+  --ui-edit-control-height: 36px;
+}
+
+/* Общие классы подключаются на элементах интерфейса за пределами карты. */
+.ui-text,
+.ui-page {
+  font: 1rem/1.5 var(--ui-font);
+  color: var(--ui-ink);
+}
+
+.ui-page {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.ui-page h1,
+.ui-page h2 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+.ui-page h1 {
+  margin-block-end: var(--ui-space-4);
+  font-size: var(--ui-type-brand);
+}
+
+.ui-page h2 {
+  font-size: var(--ui-type-title);
+}
+
+.ui-card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--ui-space-4);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  overflow-wrap: anywhere;
+}
+
+.ui-form {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+.ui-form :is(.ui-error, [role="status"]) {
+  margin: 0;
+}
+
+.ui-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.ui-actions > .ui-input {
+  flex: 1 1 9rem;
+}
+
+.ui-list {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-list-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.ui-list-heading h3 {
+  margin: 0;
+}
+
+.ui-list > li {
+  min-width: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  overflow-wrap: anywhere;
+}
+
+.ui-list small,
+.ui-hint {
+  color: var(--ui-secondary);
+  font-size: var(--ui-type-small);
+}
+
+.ui-input:disabled {
+  border-color: var(--ui-line);
+  background: var(--ui-rail);
+  color: var(--ui-secondary);
+}
+
+.ui-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-measurement {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ui-value,
+.ui-error,
+.ui-field {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ui-field {
+  display: grid;
+  gap: var(--ui-space-1);
+}
+
+.ui-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ui-control-height);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font: inherit;
+}
+
+.ui-input[aria-invalid="true"] {
+  border-color: var(--ui-fault);
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ui-table :where(th, td) {
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-block-end: 1px solid var(--ui-line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.ui-table th {
+  color: var(--ui-secondary);
+  font-size: var(--ui-type-small);
+  font-weight: 650;
+}
+
+.ui-status--ok { color: var(--ui-ok); }
+.ui-status--warn { color: var(--ui-warn); }
+.ui-status--fault,
+.ui-error { color: var(--ui-fault); }
+.ui-status--unknown { color: var(--ui-unknown); }
+
+.ui-link { color: var(--ui-accent); }
+
+.ui-button {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  min-height: var(--ui-control-height);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font: 550 var(--ui-type-label)/1.2 var(--ui-font);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ui-button--primary {
+  border-color: var(--ui-accent-strong);
+  background: var(--ui-accent-strong);
+  color: var(--ui-surface);
+}
+
+.ui-button--danger {
+  color: var(--ui-fault);
+}
+
+.ui-button--edit {
+  min-height: var(--ui-edit-control-height);
+}
+
+.ui-button:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
+  border-color: var(--ui-accent-border);
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+  font-weight: 650;
+}
+
+.ui-button:is(:disabled, [aria-disabled="true"]) {
+  border-color: var(--ui-line);
+  background: var(--ui-rail);
+  color: var(--ui-secondary);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .ui-button:hover:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(--ui-hover);
+  }
+
+  .ui-button--primary:hover:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(--ui-ink);
+    color: var(--ui-surface);
+  }
+
+  .ui-button:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]):hover:where(:not(:disabled, [aria-disabled="true"])) {
+    border-color: var(--ui-accent);
+    background: var(--ui-accent-soft);
+  }
+}
+
+:is(.ui-button, .ui-input, .ui-link):focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 850px) {
+  .app {
+    --ui-control-height: 44px;
+    --ui-edit-control-height: 44px;
+  }
+}
